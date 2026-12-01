@@ -4,23 +4,77 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+ # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E268CO08RBA75Q
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
+2026-11-30T12:30:05.470000+00:00 2026/11/30/[$LATEST]16450d7cf98a40f082c891b38c9a0ed2 Using model: us.amazon.nova-lite-v1:0
+2026-11-30T12:30:08.416000+00:00 2026/11/30/[$LATEST]16450d7cf98a40f082c891b38c9a0ed2 Bedrock response: {"output": {"message": {"content": [{"text": "元気です！あなたはいかがですか？何かお手伝いできることはありますか？😊"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 4, "outputTokens": 23, "totalTokens": 27, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T12:30:08.431000+00:00 2026/11/30/[$LATEST]16450d7cf98a40f082c891b38c9a0ed2 REPORT RequestId: 0b07afb6-06f5-46d4-b964-f78e99984344    Duration: 4756.17 ms    Billed Duration: 5107 ms       Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 350.09 ms
 
 ```
 
 - 気づき・疑問：
+  - Terraformの設定ファイルを基に、36個ものリソースの構築計画が自動生成され、複数のAWSサービスを組み合わせたアプリを構築できることが印象的だった。
+  - 調達業務の中でMicrosoft Foundryという名称を見聞きしたことがあったが、今回利用したAmazon Bedrockと類似の役割を担うサービスであることを知り、具体的にどのようなものなのかイメージできるようになった。
+  - TerraformのPlanには非常に多くの設定項目が表示されていたため、自分でインフラを構築する場合、これらの設定をどのように記述するのか疑問に思った。調べたところ、Terraform Registryの公式リファレンスで設定可能な項目や必須・任意の区別を確認できることが分かった。一方で、どのサービスを組み合わせ、どのような設定や権限を与えるべきかを判断するためには、各サービスの仕組みや特性についての知識も必要だと感じた。
+
 
 ## 宿題
 
