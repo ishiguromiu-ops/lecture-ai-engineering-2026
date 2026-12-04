@@ -28,15 +28,23 @@ resource "aws_iam_role_policy_attachment" "chat_lambda_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-# Gemini API キーを Secrets Manager から読み取るための権限
-data "aws_secretsmanager_secret" "gemini_api_key" {
-  name = "${var.project_name}/gemini-api-key"
-}
-
+# Bedrock のモデルを呼び出す権限
 data "aws_iam_policy_document" "chat_lambda_bedrock" {
   statement {
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [data.aws_secretsmanager_secret.gemini_api_key.arn]
+    actions = [
+      "bedrock:InvokeModel",
+      "bedrock:InvokeModelWithResponseStream",
+    ]
+    resources = ["*"]
+  }
+
+  # 共有の Bedrock のロールを引き受ける権限（第 7 回の授業のための一時的な仕組み）
+  dynamic "statement" {
+    for_each = var.shared_bedrock_role_arn == "" ? [] : [var.shared_bedrock_role_arn]
+    content {
+      actions   = ["sts:AssumeRole"]
+      resources = [statement.value]
+    }
   }
 }
 
@@ -75,8 +83,8 @@ resource "aws_lambda_function" "chat" {
 
   environment {
     variables = {
-      MODEL_ID                  = var.model_id
-      GEMINI_API_KEY_SECRET_ARN = data.aws_secretsmanager_secret.gemini_api_key.arn
+      MODEL_ID                = var.model_id
+      SHARED_BEDROCK_ROLE_ARN = var.shared_bedrock_role_arn
     }
   }
 
