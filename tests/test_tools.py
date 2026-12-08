@@ -52,7 +52,7 @@ def test_make_quiz_selects_a_term_from_the_requested_lecture():
 
 
 def test_make_quiz_reports_when_lecture_has_no_terms():
-    assert "第0回の用語が見つかりませんでした。" == tools.make_quiz(0)
+    assert "第0回の用語が用語集に登録されていないため、確認問題は作成できません。用語が登録されている別の回を指定してください。" == tools.make_quiz(0)
 
 
 def test_default_question_of_lecture1_is_answerable_from_glossary():
